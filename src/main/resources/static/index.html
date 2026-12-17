@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThreatSense - Sign in</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <form id="loginForm" autocomplete="off">
+      <div class="brand"><span class="dot"></span> ThreatSense</div>
+      <p class="muted" style="margin-top:0">User Behaviour Analytics &amp; Insider Threat Detection</p>
+
+      <label for="username">Username</label>
+      <input id="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" type="password" required>
+
+      <div id="error" class="error hidden"></div>
+      <div id="appealPrompt" class="hidden" style="margin-top:.65rem">
+        <div id="appealNotice" class="muted" style="font-size:12.5px;margin-bottom:.4rem"></div>
+        <button type="button" class="small" id="openAppealBtn" style="width:100%">Submit a ban appeal</button>
+      </div>
+      <button class="primary" style="width:100%;margin-top:1rem" id="submitBtn">Sign in</button>
+
+      <!-- Demo helpers: the whole panel is ignored by the server unless threatsense.demo-mode=true -->
+      <details class="demo">
+        <summary>Demo helpers</summary>
+        <p class="muted" style="margin:.5rem 0 0">Quick fill (password for employees: <b>Pass@123</b>, admin: <b>Admin@123</b>)</p>
+        <div class="chips">
+          <button type="button" class="small" data-fill="admin|Admin@123">admin</button>
+          <button type="button" class="small" data-fill="alice|Pass@123">alice</button>
+          <button type="button" class="small" data-fill="bob|Pass@123">bob</button>
+          <button type="button" class="small" data-fill="carol|Pass@123">carol</button>
+          <button type="button" class="small" data-fill="dave|Pass@123">dave</button>
+        </div>
+        <label for="demoIp">Pretend to log in from IP (optional)</label>
+        <input id="demoIp" placeholder="e.g. 203.0.113.45">
+        <label for="demoDevice">Pretend to use device (optional)</label>
+        <input id="demoDevice" placeholder="e.g. Firefox on Kali Linux">
+      </details>
+    </form>
+
+    <div style="margin-top:.75rem;text-align:center">
+      <a href="#" id="appealLink" class="muted" style="font-size:12.5px">Account banned? Submit an appeal</a>
+    </div>
+
+    <form id="appealForm" class="appeal-box hidden" autocomplete="off">
+      <h3 style="margin-bottom:.25rem">Ban appeal</h3>
+      <p class="muted" style="margin:0 0 .4rem;font-size:12.5px">Verify your credentials and explain why your account should be unbanned.</p>
+      <label for="appealUser">Username</label>
+      <input id="appealUser" required>
+      <label for="appealPass">Password</label>
+      <input id="appealPass" type="password" required>
+      <label for="appealMsg">Appeal explanation</label>
+      <textarea id="appealMsg" rows="3" maxlength="2000" required placeholder="Explain what happened or why this ban should be lifted..."></textarea>
+      <div id="appealFeedback" class="hidden"></div>
+      <div class="row" style="margin-top:.75rem">
+        <button type="submit" class="primary" id="appealSubmitBtn">Submit appeal</button>
+        <button type="button" id="appealCancelBtn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/login.js"></script>
+</body>
+</html>

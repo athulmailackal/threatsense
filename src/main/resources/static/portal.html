@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThreatSense - Employee Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> ThreatSense <span class="muted" style="font-weight:400">Employee Portal</span></div>
+  <div class="right"><span id="who" class="muted"></span><button onclick="logout()">Sign out</button></div>
+</div>
+<div class="container">
+  <div class="card">
+    <h2>Company files</h2>
+    <p class="muted" style="margin-top:0">All file activity on this portal is monitored for security purposes.</p>
+    <div class="row" style="margin-bottom:.6rem">
+      <button class="primary small" id="bulkBtn">Download selected</button>
+      <span class="muted" id="bulkInfo"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>File</th><th>Department</th><th>Size</th><th>Actions</th></tr></thead>
+        <tbody id="files"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>My recent activity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Action</th><th>File</th></tr></thead>
+        <tbody id="activity"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/portal.js"></script>
+</body>
+</html>

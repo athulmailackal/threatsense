@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThreatSense - Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> ThreatSense <span class="muted" style="font-weight:400">Security Dashboard</span></div>
+  <div class="right">
+    <button class="bell" id="bell" title="Unread alerts - click to open incidents">Alerts <span class="count hidden" id="bellCount">0</span></button>
+    <span id="who" class="muted"></span>
+    <button onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="nav">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="incidents">Incidents</button>
+    <button data-tab="users">Users</button>
+    <button data-tab="appeals">Appeals <span class="badge bad hidden" id="appealsBadge">0</span></button>
+    <button data-tab="activity">Activity monitor</button>
+    <button data-tab="simulation">Simulation &amp; ML</button>
+    <button data-tab="reports">Reports</button>
+  </nav>
+
+  <main class="content">
+    <!-- ================= OVERVIEW ================= -->
+    <section id="tab-overview">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two">
+        <div class="card"><h3>Alerts by severity</h3><div class="chart-box"><canvas id="chSeverity"></canvas></div></div>
+        <div class="card"><h3>Alerts per day (7 days)</h3><div class="chart-box"><canvas id="chDays"></canvas></div></div>
+        <div class="card"><h3>Logins by hour (7 days)</h3><div class="chart-box"><canvas id="chHours"></canvas></div></div>
+        <div class="card"><h3>File activity (7 days)</h3><div class="chart-box"><canvas id="chTypes"></canvas></div></div>
+        <div class="card"><h3>Highest risk by user</h3><div class="chart-box"><canvas id="chUsers"></canvas></div></div>
+        <div class="card"><h3>Latest alerts</h3>
+          <div class="table-wrap"><table><tbody id="latest"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- ================= INCIDENTS ================= -->
+    <section id="tab-incidents" class="hidden">
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">Security incidents</h2>
+          <select id="fStatus" style="width:160px">
+            <option value="">All statuses</option><option>OPEN</option><option>INVESTIGATING</option>
+            <option>RESOLVED</option><option>FALSE_POSITIVE</option>
+          </select>
+          <select id="fSeverity" style="width:150px">
+            <option value="">All severities</option><option>CRITICAL</option><option>HIGH</option>
+            <option>MEDIUM</option><option>LOW</option>
+          </select>
+          <button id="ackAll">Mark all as read</button>
+        </div>
+        <div class="table-wrap" style="margin-top:.75rem">
+          <table>
+            <thead><tr><th>Time</th><th>User</th><th>Event</th><th>Risk</th><th>Severity</th><th>Response</th><th>Status</th></tr></thead>
+            <tbody id="alerts"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= USERS ================= -->
+    <section id="tab-users" class="hidden">
+      <div class="card">
+        <h2>Employees</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Alerts</th><th>Max risk</th><th>Account</th><th></th></tr></thead>
+          <tbody id="users"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ================= APPEALS ================= -->
+    <section id="tab-appeals" class="hidden">
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">Ban appeals</h2>
+          <select id="fAppealStatus" style="width:160px">
+            <option value="">All statuses</option>
+            <option value="PENDING">PENDING</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="margin-top:.75rem">
+          <table>
+            <thead><tr><th>Submitted</th><th>User</th><th>Ban reason</th><th>Appeal message</th><th>Status</th><th>Decision</th><th></th></tr></thead>
+            <tbody id="appeals"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ACTIVITY ================= -->
+    <section id="tab-activity" class="hidden">
+      <div class="card">
+        <h2>Live activity monitor</h2>
+        <p class="muted" style="margin-top:0">Latest logins and file operations with the risk score assigned by the detection engine.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Time</th><th>User</th><th>Event</th><th>Detail</th><th>IP</th><th>Device</th><th>Risk</th></tr></thead>
+          <tbody id="feed"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ================= SIMULATION ================= -->
+    <section id="tab-simulation" class="hidden">
+      <div class="grid two">
+        <div class="card">
+          <h2>Attack simulation</h2>
+          <p class="muted" style="margin-top:0">Plays an attack against a demo employee. The events go through the real detection engine.</p>
+          <label for="simUser">Target employee</label>
+          <select id="simUser"></select>
+          <div id="scenarios" style="margin-top:.5rem"></div>
+        </div>
+        <div class="card">
+          <h2>Isolation Forest model</h2>
+          <dl class="kv" id="modelInfo"></dl>
+          <button id="retrain" style="margin-top:.75rem">Retrain model now</button>
+        </div>
+      </div>
+      <div class="card hidden" id="simResultCard">
+        <h2>Simulation timeline</h2>
+        <div id="simSummary" class="muted"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Time</th><th>Step</th><th>Risk</th><th>Severity</th><th>Response</th></tr></thead>
+          <tbody id="simSteps"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ================= REPORTS ================= -->
+    <section id="tab-reports" class="hidden">
+      <div class="card">
+        <h2>Security reports</h2>
+        <p class="muted" style="margin-top:0">Export the incident log or print a summary report.</p>
+        <div class="row">
+          <select id="rStatus" style="width:160px">
+            <option value="">All statuses</option><option>OPEN</option><option>INVESTIGATING</option>
+            <option>RESOLVED</option><option>FALSE_POSITIVE</option>
+          </select>
+          <select id="rSeverity" style="width:150px">
+            <option value="">All severities</option><option>CRITICAL</option><option>HIGH</option>
+            <option>MEDIUM</option><option>LOW</option>
+          </select>
+          <button class="primary" id="csvBtn">Download CSV</button>
+          <button id="printBtn">Print summary report</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- incident detail dialog -->
+<div class="modal-bg hidden" id="modalBg"><div class="modal" id="modal"></div></div>
+<!-- printable report (visible only when printing) -->
+<div id="printArea"></div>
+
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>
